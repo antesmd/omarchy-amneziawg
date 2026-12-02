@@ -199,9 +199,12 @@ running commands:
 
 **Validation.** Every incoming config — file, clipboard or edit — is parsed
 key by key. Keys must pass `awg pubkey`. Supported under `[Interface]`:
-`Address`, `DNS`, `ListenPort`, `MTU`, `FwMark`, `Table`, and the AmneziaWG
-obfuscation parameters `Jc`, `Jmin`, `Jmax`, `S1`–`S4`, `H1`–`H4`, `I1`–`I5`
-— passed through verbatim under canonical casing. Under `[Peer]`:
+`Address`, `DNS`, `ListenPort`, `MTU`, `FwMark`, `Table`, and AmneziaWG
+parameters `Jc`, `Jmin`, `Jmax`, `S1`–`S4`, `H1`–`H4`, `I1`–`I5`,
+`HeaderProtectionKey`, `ContentPaddingAddition`, `RekeyAfterTime`,
+`RekeyTimeout`, `RejectAfterTime`, `KeepaliveTimeout`, `MaxHandshakeAttempts`,
+`RandomTrailers` and `DisableCookies` — passed through under canonical casing.
+AWG 3.1 parameters require compatible `awg` and `awg-quick` tools. Under `[Peer]`:
 `PublicKey`, `PresharedKey`, `AllowedIPs`, `Endpoint`,
 `PersistentKeepalive`. Hook directives and unknown keys are rejected
 outright — silently dropping them would lie about what the tunnel does. A

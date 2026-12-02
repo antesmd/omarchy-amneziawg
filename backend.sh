@@ -506,6 +506,24 @@ parse_config() {
             is_num_or_range "$value" || die "Invalid $key: $value"
             canon="${key^^}"
             AWG_PARAMS+=("$canon = $value") ;;
+          contentpaddingaddition|rekeyaftertime|rekeytimeout|rejectaftertime|keepalivetimeout|maxhandshakeattempts)
+            is_num_or_range "$value" || die "Invalid $key: $value"
+            case "${key,,}" in
+              contentpaddingaddition) canon=ContentPaddingAddition ;;
+              rekeyaftertime) canon=RekeyAfterTime ;;
+              rekeytimeout) canon=RekeyTimeout ;;
+              rejectaftertime) canon=RejectAfterTime ;;
+              keepalivetimeout) canon=KeepaliveTimeout ;;
+              maxhandshakeattempts) canon=MaxHandshakeAttempts ;;
+            esac
+            AWG_PARAMS+=("$canon = $value") ;;
+          headerprotectionkey)
+            valid_key "$value" || die "Invalid HeaderProtectionKey"
+            AWG_PARAMS+=("HeaderProtectionKey = $value") ;;
+          randomtrailers|disablecookies)
+            [[ "${value,,}" == on || "${value,,}" == off || "$value" == 0 || "$value" == 1 ]] || die "Invalid $key: $value"
+            case "${key,,}" in randomtrailers) canon=RandomTrailers ;; *) canon=DisableCookies ;; esac
+            AWG_PARAMS+=("$canon = $value") ;;
           i1|i2|i3|i4|i5)
             [[ "$value" =~ ^[0-9a-zA-Z\<\>x[:space:]]+$ ]] ||
               die "Invalid $key value: unexpected characters"
