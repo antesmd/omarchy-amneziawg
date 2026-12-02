@@ -105,6 +105,23 @@ out="$(bash "$backend" export wg0 2>/dev/null)"
 done_case "AmneziaWG params survive import -> export" \
   'printf "%s\n" "$out" | grep -qx "Jc = 4" && printf "%s\n" "$out" | grep -qx "S1 = 50" && printf "%s\n" "$out" | grep -qx "H1 = 123"'
 
+# AWG 3.1 fields are preserved and unsafe values are rejected.
+fresh
+{
+  printf '%s\n' '[Interface]' 'PrivateKey = test-private-key' 'H1 = 123-456' \
+    'HeaderProtectionKey = AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=' \
+    'ContentPaddingAddition = 0' 'RekeyAfterTime = 100-120' 'RekeyTimeout = 5-7' \
+    'RejectAfterTime = 180-200' 'KeepaliveTimeout = 10-15' 'MaxHandshakeAttempts = 15-20' \
+    'RandomTrailers = on' 'DisableCookies = off' '[Peer]' 'PublicKey = test-peer-key'
+} | bash "$backend" import wg31 >/dev/null 2>&1; rc=$?
+out="$(bash "$backend" export wg31 2>/dev/null)"
+done_case "AWG 3.1 parameters survive import and export" \
+  '[ "$rc" = 0 ] && missing=0 && for line in "H1 = 123-456" "HeaderProtectionKey = AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=" "ContentPaddingAddition = 0" "RekeyAfterTime = 100-120" "RekeyTimeout = 5-7" "RejectAfterTime = 180-200" "KeepaliveTimeout = 10-15" "MaxHandshakeAttempts = 15-20" "RandomTrailers = on" "DisableCookies = off"; do printf "%s\n" "$out" | grep -Fxq "$line" || missing=1; done && [ "$missing" = 0 ]'
+
+fresh
+printf '%s\n' '[Interface]' 'PrivateKey = test-private-key' 'RandomTrailers = on; touch /tmp/evil' | bash "$backend" import bad >/dev/null 2>&1; rc=$?
+done_case "AWG 3.1 parameters reject shell metacharacters" '[ "$rc" != 0 ] && ! [ -e "$FAKE_DIR/conf.bad" ]'
+
 # --- hook rejection ------------------------------------------------------
 fresh
 printf '%s\n' '[Interface]' 'PrivateKey = k' 'PostUp = /bin/evil' | bash "$backend" import wg0 >/dev/null 2>&1; hook_rc=$?

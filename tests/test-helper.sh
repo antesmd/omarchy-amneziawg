@@ -125,6 +125,15 @@ PrivateKey = PRIVSECRET123=
 Address = 10.9.9.9/32
 DNS = 9.9.9.9
 MTU = 1280
+HeaderProtectionKey = HEADERSECRET789=
+ContentPaddingAddition = 0-20
+RekeyAfterTime = 100-120
+RekeyTimeout = 5-7
+RejectAfterTime = 180-200
+KeepaliveTimeout = 10-15
+MaxHandshakeAttempts = 15-20
+RandomTrailers = on
+DisableCookies = off
 
 [Peer]
 PublicKey = PUBKEY=
@@ -133,6 +142,7 @@ printf '%s\n' "$SECRET_BODY" | bash "$helper_s" writeconf redact
 meta="$(bash "$helper" metaconf redact)"
 expect "metaconf hides PrivateKey" 'printf "%s" "$meta" | grep -q "PrivateKey = (hidden)" && ! printf "%s" "$meta" | grep -q PRIVSECRET123'
 expect "metaconf hides PresharedKey" 'printf "%s" "$meta" | grep -q "PresharedKey = (hidden)" && ! printf "%s" "$meta" | grep -q PSKSECRET456'
+expect "metaconf hides HeaderProtectionKey" 'printf "%s" "$meta" | grep -q "HeaderProtectionKey = (hidden)" && ! printf "%s" "$meta" | grep -q HEADERSECRET789'
 expect "metaconf keeps Address/DNS/MTU" \
   'printf "%s" "$meta" | grep -q "Address = 10.9.9.9/32" && printf "%s" "$meta" | grep -q "DNS = 9.9.9.9" && printf "%s" "$meta" | grep -q "MTU = 1280"'
 
